@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form UI Kit - Clean Code</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #3b82f6; 
+            --accent-purple: #4f46e5;
+            --border-color: #e5e7eb;
+            --text-dark: #111827;
+            --text-gray: #6b7280;
+            --text-placeholder: #9ca3af;
+            --bg-color: #f8fafc;
+            --white: #ffffff;
+            --input-height: 42px;
+            --radius: 8px;
+            --focus-ring: 0 0 0 4px rgba(59, 130, 246, 0.15); 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+        .ui-container {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 40px;
+            row-gap: 32px;
+        }
+        .section-head { display: flex; align-items: center; margin-bottom: 12px; }
+        .section-bar { width: 3px; height: 18px; background-color: var(--accent-purple); margin-right: 10px; border-radius: 2px; }
+        .section-title { font-weight: 600; color: #3730a3; font-size: 1rem; }
+        .form-group { margin-bottom: 5px; }
+        .label { display: block; color: var(--text-dark); font-weight: 500; font-size: 0.9rem; margin-bottom: 8px; }
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            min-height: var(--input-height);
+            padding: 4px 12px;
+            transition: all 0.2s ease-in-out;
+            position: relative;
+        }
+        .input-wrapper:focus-within {
+            border-color: var(--primary-blue);
+            box-shadow: var(--focus-ring);
+            z-index: 10;
+        }
+        .input-field {
+            flex: 1;
+            min-width: 100px;
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            background: transparent;
+            height: 32px;
+        }
+        .input-field::placeholder { color: var(--text-placeholder); }
+        .input-field::-ms-reveal, .input-field::-ms-clear { display: none !important; }
+        .input-icon { color: #9ca3af; font-size: 1rem; flex-shrink: 0; }
+        .icon-left { margin-right: 16px; } 
+        .icon-right { margin-left: auto; }
+        .user-tag {
+            display: flex;
+            align-items: center;
+            background-color: var(--white);
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 2px 10px 2px 2px;
+            margin: 2px 6px 2px 0;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .user-tag:hover { background-color: #fee2e2; border-color: #fca5a5; }
+        .user-tag .avatar-placeholder { width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; background-color: #f9fafb; border: 1px solid #e5e7eb; }
+        .prefix-box { background-color: transparent; color: var(--text-gray); height: 24px; display: flex; align-items: center; padding-right: 12px; font-size: 0.95rem; border-right: 1px solid var(--border-color); margin-right: 12px; }
+        .copy-btn { cursor: pointer; padding: 5px; }
+        .select-prefix { display: flex; align-items: center; gap: 6px; margin-right: 12px; padding-right: 12px; border-right: 1px solid var(--border-color); height: 24px; color: var(--text-gray); font-size: 0.95rem; cursor: pointer; position: relative; }
+        .currency-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: -12px;
+            margin-top: 8px;
+            background-color: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            min-width: 120px;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .currency-dropdown.show { display: block; }
+        .dropdown-option {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dropdown-option:hover {
+            background-color: var(--bg-color);
+            color: var(--primary-blue);
+        }
+        .dropdown-option img {
+            width: 20px;
+            border-radius: 2px;
+        }
+        .textarea-wrapper { height: auto; padding: 12px; align-items: flex-start; }
+        .textarea-field { width: 100%; border:none; outline:none; resize: none; min-height: 80px; }
+        input[type="date"]::-webkit-calendar-picker-indicator { display: none; }
+        @media (max-width: 768px) { .ui-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="ui-container">
+        <div class="column">
+            <div class="form-group">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Text</div></div>
+                <label class="label">Full name</label>
+                <div class="input-wrapper"><i class="fa-regular fa-user input-icon icon-left"></i><input type="text" class="input-field" placeholder="e.g. John Doe"></div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Calendar</div></div>
+                <label class="label">Start date</label>
+                <div class="input-wrapper"><input type="date" class="input-field" id="dateInput"><i class="fa-regular fa-calendar input-icon icon-right" id="calendarIcon" style="cursor:pointer"></i></div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Phone number</div></div>
+                <label class="label">Phone number</label>
+                <div class="input-wrapper">
+                    <div class="select-prefix" id="phoneTrigger">
+                        <img id="currentFlag" src="https://flagcdn.com/w20/us.png" width="20" style="border-radius: 2px;">
+                        <span id="currentPhoneCode">+1</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:10px"></i>
+                        <div class="currency-dropdown" id="phoneMenu">
+                            <div class="dropdown-option phone-option" data-code="+1" data-flag="us">
+                                <img src="https://flagcdn.com/w20/us.png"> US (+1)
+                            </div>
+                            <div class="dropdown-option phone-option" data-code="+84" data-flag="vn">
+                                <img src="https://flagcdn.com/w20/vn.png"> VN (+84)
+                            </div>
+                            <div class="dropdown-option phone-option" data-code="+44" data-flag="gb">
+                                <img src="https://flagcdn.com/w20/gb.png"> UK (+44)
+                            </div>
+                            <div class="dropdown-option phone-option" data-code="+81" data-flag="jp">
+                                <img src="https://flagcdn.com/w20/jp.png"> JP (+81)
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" class="input-field" placeholder="111-222-3333">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Multi-select</div></div>
+                <label class="label">Users</label>
+                <div class="input-wrapper" id="tagContainer">
+                    <input type="text" class="input-field" id="userInput" placeholder="Add user (e.g. @john)...">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Credit card</div></div>
+                <label class="label">Card Number</label>
+                <div class="input-wrapper"><div class="card-icon-group" style="display:flex; align-items:center; gap:8px; margin-right:10px;"><i class="fa-brands fa-cc-mastercard" style="color: #ff5f00; font-size: 20px;"></i></div><input type="text" class="input-field" placeholder="1111-2222-3333-4444"></div>
+            </div>
+        </div>
+        <div class="column">
+            <div class="form-group">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Link</div></div>
+                <label class="label">Website</label>
+                <div class="input-wrapper"><div class="prefix-box">https://</div><input type="text" class="input-field" id="linkInput" placeholder="example.com"><i class="fa-solid fa-link input-icon copy-btn" id="copyIcon"></i></div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Currency</div></div>
+                <label class="label">Amount</label>
+                <div class="input-wrapper">
+                    <div class="select-prefix" id="currencyTrigger">
+                        <span id="currentCurrency">USD</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:10px"></i>
+                        <div class="currency-dropdown" id="currencyMenu">
+                            <div class="dropdown-option currency-option" data-value="USD" data-symbol="$">USD</div>
+                            <div class="dropdown-option currency-option" data-value="VND" data-symbol="₫">VND</div>
+                            <div class="dropdown-option currency-option" data-value="EUR" data-symbol="€">EUR</div>
+                        </div>
+                    </div>
+                    <span id="currencySymbol" style="color:var(--text-gray); margin-right:4px">$</span>
+                    <input type="text" class="input-field" placeholder="0.00">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Password</div></div>
+                <label class="label">Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock input-icon icon-left"></i>
+                    <input type="password" class="input-field" id="passwordInput" placeholder="••••••••••">
+                    <i class="fa-regular fa-eye input-icon icon-right" id="togglePassword" style="cursor:pointer; display:none"></i>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Search</div></div>
+                <div class="input-wrapper" style="margin-top: 32px;"><i class="fa-solid fa-magnifying-glass input-icon icon-left"></i><input type="text" class="input-field" placeholder="Search for anything..."></div>
+            </div>
+            <div class="form-group" style="margin-top: 24px;">
+                <div class="section-head"><div class="section-bar"></div><div class="section-title">Text area</div></div>
+                <label class="label">Label</label>
+                <div class="input-wrapper textarea-wrapper"><textarea class="textarea-field" placeholder="This is a long story..."></textarea></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const phoneTrigger = document.getElementById('phoneTrigger');
+        const phoneMenu = document.getElementById('phoneMenu');
+        const currentFlag = document.getElementById('currentFlag');
+        const currentPhoneCode = document.getElementById('currentPhoneCode');
+        const phoneOptions = document.querySelectorAll('.phone-option');
+        phoneTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            phoneMenu.classList.toggle('show');
+            document.getElementById('currencyMenu').classList.remove('show');
+        });
+        phoneOptions.forEach(option => {
+            option.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const code = this.getAttribute('data-code');
+                const flag = this.getAttribute('data-flag');
+                currentPhoneCode.textContent = code;
+                currentFlag.src = `https://flagcdn.com/w20/${flag}.png`;
+                phoneMenu.classList.remove('show');
+            });
+        });
+        const currencyTrigger = document.getElementById('currencyTrigger');
+        const currencyMenu = document.getElementById('currencyMenu');
+        const currentCurrencyText = document.getElementById('currentCurrency');
+        const currencySymbol = document.getElementById('currencySymbol');
+        const currencyOptions = document.querySelectorAll('.currency-option');
+        currencyTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            currencyMenu.classList.toggle('show');
+            phoneMenu.classList.remove('show');
+        });
+        currencyOptions.forEach(option => {
+            option.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const value = this.getAttribute('data-value');
+                const symbol = this.getAttribute('data-symbol');
+                currentCurrencyText.textContent = value;
+                currencySymbol.textContent = symbol;
+                currencyMenu.classList.remove('show');
+            });
+        });
+        document.addEventListener('click', function() {
+            currencyMenu.classList.remove('show');
+            phoneMenu.classList.remove('show');
+        });
+        const tagContainer = document.getElementById('tagContainer');
+        const userInput = document.getElementById('userInput');
+        userInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                let value = userInput.value.trim();
+                if (value) {
+                    if (!value.startsWith('@')) value = '@' + value;
+                    const div = document.createElement('div');
+                    div.setAttribute('class', 'user-tag');
+                    div.innerHTML = `<div class="avatar-placeholder"></div><span>${value}</span>`;
+                    div.addEventListener('click', function() { tagContainer.removeChild(div); });
+                    tagContainer.insertBefore(div, userInput);
+                    userInput.value = '';
+                }
+            }
+        });
+        document.getElementById('copyIcon').addEventListener('click', function() {
+            const val = document.getElementById('linkInput').value;
+            if(val) {
+                navigator.clipboard.writeText('https://' + val);
+                this.classList.replace('fa-link', 'fa-check');
+                setTimeout(() => this.classList.replace('fa-check', 'fa-link'), 1500);
+            }
+        });
+        const passIn = document.getElementById('passwordInput');
+        const passIcon = document.getElementById('togglePassword');
+        passIn.addEventListener('input', function() {
+            passIcon.style.display = this.value.length > 0 ? 'block' : 'none';
+        });
+        passIcon.addEventListener('click', function() {
+            const isPass = passIn.type === 'password';
+            passIn.type = isPass ? 'text' : 'password';
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+        const dateIn = document.getElementById('dateInput');
+        document.getElementById('calendarIcon').addEventListener('click', () => dateIn.showPicker());
+    </script>
+</body>
+</html>
